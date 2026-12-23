@@ -1,74 +1,169 @@
+
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: url(timer.jpg);
-    background-size: cover;
-    font-family: "Poppins", "Segoe UI", Arial, sans-serif;
-    color: #111;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8faff, #eef2ff);
+  font-family: Inter, Arial, sans-serif;
 }
 
-.countdown {
-    text-align: center;
-    padding: 24px;
+/* Main Card */
+.timer-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 20px 60px rgba(79, 70, 229, 0.08);
+  border-radius: 24px;
 }
 
-.countdown h1 {
-    font-size: 2rem;
-    font-weight: 400;
-    margin-bottom: 28px;
+/* Heading */
+.timer-card h1 {
+  color: #111827;
+  letter-spacing: -1px;
 }
 
-.timer {
-    display: flex;
-    gap: 36px;
-    justify-content: center;
-
+.timer-card header p {
+  color: #6b7280;
 }
 
-.box {
-    min-width: 70px;
+/* Timer Circle */
+.timer-circle {
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(#6366f1 360deg, #e5e7eb 0deg);
+  position: relative;
+  box-shadow: 0 8px 30px rgba(99, 102, 241, 0.12);
 }
 
-.number {
-    font-size: 5.2rem;
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
+.timer-circle::before {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  background: #ffffff;
+  border-radius: 50%;
 }
 
-.label {
-    margin-top: 8px;
-    font-size: 0.8rem;
-    color: #0e0d0d;
+.timer-circle > div {
+  position: relative;
+  z-index: 1;
 }
 
-.message {
-    font-size: 2.4rem;
-    font-weight: 700;
+#timer {
+  color: #111827;
+  font-weight: 800;
+  letter-spacing: -2px;
 }
 
-@media (max-width: 480px) {
-    .countdown h1 {
-        font-size: 1.5rem;
-    }
+#status {
+  color: #6366f1;
+  font-weight: 500;
+}
 
-    .timer {
-        gap: 16px;
-    }
+/* Input Fields */
+.time-input {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px 5px;
+  text-align: center;
+  border-radius: 12px;
+  color: #111827;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  outline: none;
+  transition: 0.3s;
+}
 
-    .box {
-        min-width: 56px;
-    }
+.time-input:focus {
+  border-color: #6366f1;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
 
-    .number {
-        font-size: 2.2rem;
-    }
+/* Labels */
+.timer-card label,
+.timer-card > p {
+  color: #374151;
+}
+
+/* Preset Buttons */
+.preset {
+  padding: 11px 4px;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #e0e7ff;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.preset:hover {
+  background: #6366f1;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Action Buttons */
+.action-btn {
+  color: #ffffff;
+  padding: 13px 5px;
+  border-radius: 11px;
+  font-weight: 600;
+  transition: 0.3s;
+  cursor: pointer;
+  border: none;
+}
+
+.action-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+/* Button Colors */
+#start {
+  background: #6366f1;
+}
+
+#pause {
+  background: #0ea5e9;
+}
+
+#reset {
+  background: #64748b;
+}
+
+/* Footer */
+.timer-card footer,
+.timer-card .text-gray-500 {
+  color: #9ca3af;
+}
+
+/* Responsive */
+@media (max-width: 380px) {
+  .timer-card {
+    padding: 20px;
+  }
+
+  .timer-circle {
+    width: 200px;
+    height: 200px;
+  }
+
+  .timer-circle::before {
+    width: 182px;
+    height: 182px;
+  }
+
+  #timer {
+    font-size: 36px;
+  }
 }

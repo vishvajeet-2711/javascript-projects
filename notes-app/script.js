@@ -1,71 +1,312 @@
-const addBtn = document.getElementById("add");
 
-const notes = JSON.parse(localStorage.getItem("notes"));
+let notes = JSON.parse(localStorage.getItem("noteflow_notes")) || [];
 
-if (notes) {
-    notes.forEach((note) => {
-        addNewNote(note);
-    });
+let currentFilter = "all";
+let editingId = null;
+
+const modalElement = document.getElementById("noteModal");
+const noteModal = new bootstrap.Modal(modalElement);
+
+// SAVE DATA
+function saveToStorage() {
+    localStorage.setItem("noteflow_notes", JSON.stringify(notes));
 }
 
-addBtn.addEventListener("click", () => {
-    addNewNote();
-});
+// OPEN EDITOR
+function openEditor(id = null) {
+    editingId = id;
 
-function addNewNote(text = "") {
-    const note = document.createElement("div");
-    note.classList.add("note");
+    document.getElementById("noteTitle").value = "";
+    document.getElementById("noteContent").value = "";
+    document.getElementById("noteCategory").value = "Personal";
 
-    note.innerHTML = `
-        <div class="notes">
-            <div class="tools">
-                <button class="edit"><i class="fas fa-edit"></i></button>
-                <button class="delete"><i class="fas fa-trash-alt"></i></button>
+    document.getElementById("modalTitle").textContent =
+        id ? "Edit Note" : "Create New Note";
+
+    if (id !== null) {
+        const note = notes.find(item => item.id === id);
+
+        if (!note) return;
+
+        document.getElementById("noteTitle").value = note.title;
+        document.getElementById("noteContent").value = note.content;
+        document.getElementById("noteCategory").value = note.category;
+    }
+
+    updateCounter();
+    noteModal.show();
+}
+
+// SAVE NOTE
+function saveNote() {
+    const title = document.getElementById("noteTitle").value.trim();
+    const content = document.getElementById("noteContent").value.trim();
+    const category = document.getElementById("noteCategory").value;
+
+    if (!title || !content) {
+        alert("Please enter note title and content!");
+        return;
+    }
+
+    if (editingId !== null) {
+        notes = notes.map(note => {
+            if (note.id === editingId) {
+                return {
+                    ...note,
+                    title,
+                    content,
+                    category,
+                    updatedAt: Date.now()
+                };
+            }
+            return note;
+        });
+    } else {
+        notes.unshift({
+            id: Date.now(),
+            title,
+            content,
+            category,
+            pinned: false,
+            favorite: false,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+        });
+    }
+
+    saveToStorage();
+    noteModal.hide();
+    renderNotes();
+}
+
+// DELETE NOTE
+function deleteNote(id) {
+    if (!confirm("Are you sure you want to delete this note?")) {
+        return;
+    }
+
+    notes = notes.filter(note => note.id !== id);
+
+    saveToStorage();
+    renderNotes();
+}
+
+// PIN NOTE
+function togglePin(id) {
+    notes = notes.map(note =>
+        note.id === id
+            ? { ...note, pinned: !note.pinned }
+            : note
+    );
+
+    saveToStorage();
+    renderNotes();
+}
+
+// FAVORITE NOTE
+function toggleFavorite(id) {
+    notes = notes.map(note =>
+        note.id === id
+            ? { ...note, favorite: !note.favorite }
+            : note
+    );
+
+    saveToStorage();
+    renderNotes();
+}
+
+// FILTER NOTES
+function filterNotes(filter, element) {
+    currentFilter = filter;
+
+    document.querySelectorAll(".nav-link").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    element.classList.add("active");
+
+    const titles = {
+        all: "All Notes",
+        pinned: "Pinned Notes",
+        favorite: "Favorite Notes",
+        Personal: "Personal Notes",
+        Work: "Work Notes",
+        Study: "Study Notes",
+        Ideas: "Ideas"
+    };
+
+    document.getElementById("pageTitle").textContent =
+        titles[filter] || "All Notes";
+
+    renderNotes();
+}
+
+// SAFE HTML TEXT
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+// RENDER NOTES
+function renderNotes() {
+    const container = document.getElementById("notesContainer");
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const sort = document.getElementById("sortSelect").value;
+
+    let filteredNotes = notes.filter(note => {
+        const searchMatch =
+            note.title.toLowerCase().includes(search) ||
+            note.content.toLowerCase().includes(search);
+
+        let filterMatch = false;
+
+        if (currentFilter === "all") {
+            filterMatch = true;
+        } else if (currentFilter === "pinned") {
+            filterMatch = note.pinned;
+        } else if (currentFilter === "favorite") {
+            filterMatch = note.favorite;
+        } else {
+            filterMatch = note.category === currentFilter;
+        }
+
+        return searchMatch && filterMatch;
+    });
+
+    // SORT
+    filteredNotes.sort((a, b) => {
+        if (a.pinned !== b.pinned) {
+            return Number(b.pinned) - Number(a.pinned);
+        }
+
+        if (sort === "newest") {
+            return b.updatedAt - a.updatedAt;
+        }
+
+        if (sort === "oldest") {
+            return a.createdAt - b.createdAt;
+        }
+
+        return a.title.localeCompare(b.title);
+    });
+
+    // STATISTICS
+    document.getElementById("totalNotes").textContent = notes.length;
+    document.getElementById("allCount").textContent = notes.length;
+
+    document.getElementById("pinnedNotes").textContent =
+        notes.filter(note => note.pinned).length;
+
+    document.getElementById("favoriteNotes").textContent =
+        notes.filter(note => note.favorite).length;
+
+    // EMPTY STATE
+    document.getElementById("emptyState").style.display =
+        filteredNotes.length === 0 ? "block" : "none";
+
+    // DISPLAY NOTES
+    container.innerHTML = filteredNotes.map(note => `
+        <article class="note-card">
+
+            <div class="note-top">
+
+                <span class="note-category">
+                    ${escapeHTML(note.category)}
+                </span>
+
+                <div class="note-actions">
+
+                    <button onclick="togglePin(${note.id})"
+                        title="Pin Note">
+                        <i class="bi bi-pin${note.pinned ? '-fill' : '-angle'}"></i>
+                    </button>
+
+                    <button onclick="toggleFavorite(${note.id})"
+                        title="Favorite">
+                        <i class="bi bi-heart${note.favorite ? '-fill' : ''}"
+                            style="${note.favorite ? 'color:#f45b83' : ''}">
+                        </i>
+                    </button>
+
+                </div>
+
             </div>
-            <div class="main ${text ? "" : "hidden"}"></div>
-            <textarea class="${text ? "hidden" : ""}"></textarea>
-        </div>
-    `;
 
-    const editBtn = note.querySelector(".edit");
-    const deleteBtn = note.querySelector(".delete");
+            <h4>${escapeHTML(note.title)}</h4>
 
-    const main = note.querySelector(".main");
-    const textArea = note.querySelector("textarea");
+            <p class="note-description">
+                ${escapeHTML(note.content)}
+            </p>
 
-    textArea.value = text;
-    main.innerHTML = marked(text);
+            <div class="note-footer">
 
-    editBtn.addEventListener("click", () => {
-        main.classList.toggle("hidden");
-        textArea.classList.toggle("hidden");
-    });
+                <span>
+                    ${new Date(note.updatedAt).toLocaleDateString()}
+                </span>
 
-    deleteBtn.addEventListener("click", () => {
-        note.remove();
+                <div class="note-actions">
 
-        updateLS();
-    });
+                    <button onclick="openEditor(${note.id})"
+                        title="Edit Note">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
 
-    textArea.addEventListener("input", (e) => {
-        const { value } = e.target;
+                    <button onclick="deleteNote(${note.id})"
+                        title="Delete Note">
+                        <i class="bi bi-trash3"></i>
+                    </button>
 
-        main.innerHTML = marked(value);
+                </div>
 
-        updateLS();
-    });
+            </div>
 
-    document.body.appendChild(note);
+        </article>
+    `).join("");
 }
 
-function updateLS() {
-    const notesText = document.querySelectorAll("textarea");
+// SEARCH
+document.getElementById("searchInput").addEventListener("input", renderNotes);
 
-    const notes = [];
+// SORT
+document.getElementById("sortSelect").addEventListener("change", renderNotes);
 
-    notesText.forEach((note) => {
-        notes.push(note.value);
-    });
+// WORD AND CHARACTER COUNTER
+function updateCounter() {
+    const content = document.getElementById("noteContent").value;
 
-    localStorage.setItem("notes", JSON.stringify(notes));
+    const words = content.trim()
+        ? content.trim().split(/\s+/).length
+        : 0;
+
+    document.getElementById("wordCount").textContent =
+        words + " words";
+
+    document.getElementById("charCount").textContent =
+        content.length + " characters";
 }
+
+document.getElementById("noteContent").addEventListener("input", updateCounter);
+
+// DARK MODE
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    const theme = document.body.classList.contains("dark")
+        ? "dark"
+        : "light";
+
+    localStorage.setItem("noteflow_theme", theme);
+}
+
+// LOAD SAVED THEME
+if (localStorage.getItem("noteflow_theme") === "dark") {
+    document.body.classList.add("dark");
+}
+
+// INITIALIZE APP
+renderNotes();

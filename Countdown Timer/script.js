@@ -1,43 +1,175 @@
-// Target date: 31 December, 11:59:59 PM of this year
-// (agar nikal chuki hai to next year ki le leta hai)
-function getTargetDate() {
-    const now = new Date();
-    let target = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
-    if (target < now) {
-        target = new Date(now.getFullYear() + 1, 11, 31, 23, 59, 59);
-    }
-    return target;
+
+const timerDisplay = document.getElementById("timer");
+const hoursInput = document.getElementById("hours");
+const minutesInput = document.getElementById("minutes");
+const secondsInput = document.getElementById("seconds");
+const statusText = document.getElementById("status");
+
+const startBtn = document.getElementById("start");
+const pauseBtn = document.getElementById("pause");
+const resetBtn = document.getElementById("reset");
+const circle = document.querySelector(".timer-circle");
+
+let remainingTime = 300;
+let totalTime = 300;
+let interval = null;
+let endTime = 0;
+
+function formatTime(time) {
+  const hours = Math.floor(time / 3600);
+  const minutes = Math.floor((time % 3600) / 60);
+  const seconds = time % 60;
+
+  return [hours, minutes, seconds]
+    .map(value => String(value).padStart(2, "0"))
+    .join(":");
 }
 
-// Apni date chahiye to upar wale function ki jagah ye use karo:
-// const targetDate = new Date("2027-01-01T00:00:00");
-const targetDate = getTargetDate();
+function updateDisplay() {
+  timerDisplay.textContent = formatTime(remainingTime);
 
-const daysEl = document.getElementById("days");
-const hoursEl = document.getElementById("hours");
-const minutesEl = document.getElementById("minutes");
-const secondsEl = document.getElementById("seconds");
+  const progress = totalTime > 0
+    ? remainingTime / totalTime
+    : 0;
 
-function updateCountdown() {
-    const diff = targetDate - new Date();
+  const degrees = progress * 360;
 
-    if (diff <= 0) {
-        clearInterval(interval);
-        document.getElementById("timer").innerHTML =
-            '<div class="message">Happy New Year!</div>';
-        return;
-    }
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((diff / (1000 * 60)) % 60);
-    const seconds = Math.floor((diff / 1000) % 60);
-
-    daysEl.textContent = days;
-    hoursEl.textContent = hours;
-    minutesEl.textContent = minutes;
-    secondsEl.textContent = seconds;
+  circle.style.background = `
+    conic-gradient(
+      #a78bfa ${degrees}deg,
+      #292e4c ${degrees}deg
+    )
+  `;
 }
 
-updateCountdown();
-const interval = setInterval(updateCountdown, 1000);
+function getInputTime() {
+  const h = Number(hoursInput.value);
+  const m = Number(minutesInput.value);
+  const s = Number(secondsInput.value);
+
+  if (
+    !Number.isInteger(h) ||
+    !Number.isInteger(m) ||
+    !Number.isInteger(s) ||
+    h < 0 || h > 99 ||
+    m < 0 || m > 59 ||
+    s < 0 || s > 59
+  ) {
+    alert("Please enter valid time values.");
+    return null;
+  }
+
+  return h * 3600 + m * 60 + s;
+}
+
+function startTimer() {
+  if (interval) return;
+
+  if (remainingTime <= 0) {
+    const time = getInputTime();
+
+    if (time === null || time === 0) {
+      alert("Please enter a time greater than zero.");
+      return;
+    }
+
+    remainingTime = time;
+    totalTime = time;
+  }
+
+  endTime = Date.now() + remainingTime * 1000;
+  statusText.textContent = "Timer running...";
+
+  interval = setInterval(() => {
+    remainingTime = Math.max(
+      0,
+      Math.ceil((endTime - Date.now()) / 1000)
+    );
+
+    updateDisplay();
+
+    if (remainingTime === 0) {
+      clearInterval(interval);
+      interval = null;
+
+      statusText.textContent = "Time's up!";
+      playSound();
+    }
+  }, 200);
+
+  updateDisplay();
+}
+
+function pauseTimer() {
+  if (!interval) return;
+
+  clearInterval(interval);
+  interval = null;
+
+  remainingTime = Math.max(
+    0,
+    Math.ceil((endTime - Date.now()) / 1000)
+  );
+
+  statusText.textContent = "Timer paused";
+  updateDisplay();
+}
+
+function resetTimer() {
+  clearInterval(interval);
+  interval = null;
+
+  remainingTime = 0;
+  totalTime = 0;
+
+  hoursInput.value = 0;
+  minutesInput.value = 5;
+  secondsInput.value = 0;
+
+  statusText.textContent = "Ready to start";
+
+  updateDisplay();
+}
+
+function playSound() {
+  const audio = new AudioContext();
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+  oscillator.frequency.value = 800;
+  gain.gain.value = 0.2;
+
+  oscillator.start();
+  oscillator.stop(audio.currentTime + 0.5);
+
+  oscillator.onended = () => audio.close();
+}
+
+document.querySelectorAll(".preset").forEach(button => {
+  button.addEventListener("click", () => {
+    clearInterval(interval);
+    interval = null;
+
+    const time = Number(button.dataset.time);
+
+    remainingTime = time;
+    totalTime = time;
+
+    hoursInput.value = Math.floor(time / 3600);
+    minutesInput.value = Math.floor((time % 3600) / 60);
+    secondsInput.value = time % 60;
+
+    statusText.textContent = "Ready to start";
+
+    updateDisplay();
+  });
+});
+
+startBtn.addEventListener("click", startTimer);
+pauseBtn.addEventListener("click", pauseTimer);
+resetBtn.addEventListener("click", resetTimer);
+
+updateDisplay();

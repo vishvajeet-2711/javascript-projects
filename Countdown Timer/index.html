@@ -1,38 +1,66 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Countdown Timer</title>
-  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
 </head>
+<body class="min-h-screen flex items-center justify-center p-4">
 
-<body>
-  <div class="countdown">
-    <h1 id="title">New Years Eve</h1>
+  <main class="timer-card w-full max-w-md p-8 rounded-3xl">
 
-    <div class="timer" id="timer">
-      <div class="box">
-        <div class="number" id="days">00</div>
-        <div class="label">days</div>
-      </div>
-      <div class="box">
-        <div class="number" id="hours">00</div>
-        <div class="label">hours</div>
-      </div>
-      <div class="box">
-        <div class="number" id="minutes">00</div>
-        <div class="label">mins</div>
-      </div>
-      <div class="box">
-        <div class="number" id="seconds">00</div>
-        <div class="label">seconds</div>
+    <header class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-white">Countdown Timer</h1>
+      <p class="text-gray-400 mt-2">Make every second count.</p>
+    </header>
+
+    <div class="timer-circle mx-auto mb-8">
+      <div class="text-center">
+        <h2 id="timer" class="text-5xl font-bold text-white">00:05:00</h2>
+        <p id="status" class="text-gray-400 mt-3">Ready to start</p>
       </div>
     </div>
-  </div>
+
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      <div>
+        <label class="text-gray-300 text-sm">Hours</label>
+        <input id="hours" type="number" min="0" max="99" value="0" class="time-input">
+      </div>
+      <div>
+        <label class="text-gray-300 text-sm">Minutes</label>
+        <input id="minutes" type="number" min="0" max="59" value="5" class="time-input">
+      </div>
+      <div>
+        <label class="text-gray-300 text-sm">Seconds</label>
+        <input id="seconds" type="number" min="0" max="59" value="0" class="time-input">
+      </div>
+    </div>
+
+    <p class="text-gray-300 text-sm mb-3">Quick Presets</p>
+
+    <div class="grid grid-cols-5 gap-2 mb-6">
+      <button class="preset" data-time="60">1m</button>
+      <button class="preset" data-time="300">5m</button>
+      <button class="preset" data-time="600">10m</button>
+      <button class="preset" data-time="900">15m</button>
+      <button class="preset" data-time="1800">30m</button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <button id="start" class="action-btn bg-purple-600">Start</button>
+      <button id="pause" class="action-btn bg-blue-600">Pause</button>
+      <button id="reset" class="action-btn bg-gray-600">Reset</button>
+    </div>
+
+    <p class="text-center text-gray-500 text-xs mt-8">
+      Built with HTML, Tailwind CSS & JavaScript
+    </p>
+
+  </main>
 
   <script src="script.js"></script>
 </body>
-
 </html>

@@ -1,0 +1,164 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #f5f7ff;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.hero-icon,
+.result-icon {
+  font-size: 65px;
+}
+
+.info-card {
+  background: white;
+  padding: 20px 5px;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+.info-card h3 {
+  color: #4f46e5;
+  font-weight: 700;
+}
+
+.info-card p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.quiz-card,
+.result-card {
+  max-width: 750px;
+  background: white;
+  padding: 35px;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+}
+
+.timer-box {
+  background: #eef2ff;
+  color: #4f46e5;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.question-title {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.progress {
+  height: 9px;
+  background: #e2e8f0;
+  border-radius: 20px;
+}
+
+.progress-bar {
+  background: #6366f1;
+  transition: width 0.3s ease;
+}
+
+.options-container {
+  display: grid;
+  gap: 14px;
+}
+
+.option {
+  padding: 16px;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s;
+  font-weight: 500;
+  color: #334155;
+}
+
+.option:hover {
+  border-color: #818cf8;
+  background: #eef2ff;
+}
+
+.option.selected {
+  border-color: #6366f1;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.option.correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.option.wrong {
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.question-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.nav-question {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  border-radius: 9px;
+  color: #475569;
+}
+
+.nav-question.active {
+  background: #6366f1;
+  color: white;
+  border-color: #6366f1;
+}
+
+.nav-question.answered {
+  border-color: #16a34a;
+}
+
+.result-card {
+  max-width: 450px;
+}
+
+.score-number {
+  font-size: 55px;
+  font-weight: 800;
+  color: #4f46e5;
+}
+
+@media(max-width: 576px) {
+  .quiz-card,
+  .result-card {
+    padding: 20px;
+  }
+
+  .question-title {
+    font-size: 20px;
+  }
+
+  .info-card {
+    padding: 15px 3px;
+  }
+}
