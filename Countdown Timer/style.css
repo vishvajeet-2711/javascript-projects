@@ -9,7 +9,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background : url(timer.jpg);
+    background: url(timer.jpg);
     background-size: cover;
     font-family: "Poppins", "Segoe UI", Arial, sans-serif;
     color: #111;
@@ -30,7 +30,7 @@ body {
     display: flex;
     gap: 36px;
     justify-content: center;
-   
+
 }
 
 .box {
